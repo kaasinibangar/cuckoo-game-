@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G1347 : Cuckoo Heliostat</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="attic-shell">
+    <header class="clockwork-hud" aria-label="Game status and controls">
+      <div class="hud-brand">
+        <span class="badge-code">G1347</span>
+        <div class="title-stack">
+          <h1>Cuckoo Heliostat</h1>
+          <span id="atticSubtitle" class="attic-subtitle">Attic I · The Dormer Beam</span>
+        </div>
+      </div>
+
+      <div class="hud-metrics">
+        <div class="metric-pill" title="Solar Resonators Energized">
+          <span class="metric-label">Resonators</span>
+          <span id="resonatorCount" class="metric-value">0 / 1</span>
+        </div>
+        <div class="metric-pill" title="Chime Pendulum Countdown">
+          <span class="metric-label">Chime</span>
+          <span id="chimeTimer" class="metric-value">90.0s</span>
+        </div>
+        <div class="metric-pill" title="Attic Progress">
+          <span class="metric-label">Attic</span>
+          <span id="atticProgress" class="metric-value">1 / 4</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <select id="levelSelect" class="brass-select" aria-label="Select Attic">
+          <option value="0">I · Dormer Beam</option>
+          <option value="1">II · Twin Escapement</option>
+          <option value="2">III · Prism Belfry</option>
+          <option value="3">IV · Grand Carillon</option>
+        </select>
+        <button id="soundToggleBtn" class="brass-btn" type="button" aria-pressed="true" title="Toggle Clockwork Audio">
+          Audio: On
+        </button>
+        <button id="resetBtn" class="brass-btn" type="button" title="Reset Attic (R)">
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-frame">
+      <canvas id="gameCanvas" width="960" height="540" tabindex="0" aria-label="Cuckoo Heliostat Game Canvas"></canvas>
+
+      <!-- Start / Title Overlay -->
+      <section id="startOverlay" class="overlay-card is-visible" aria-label="Welcome">
+        <div class="overlay-crest">☀ G1347 ⚙</div>
+        <h2>Cuckoo Heliostat</h2>
+        <p class="overlay-lead">
+          Guide the golden dormer sunbeam across carved clockmaker attics.
+          Leap across ticking cogs, angle brass heliostat mirrors, and energize every
+          Solar Resonator to awaken the Cuckoo before the chime pendulum runs down.
+        </p>
+        <div class="controls-grid">
+          <div><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd><span>Move Apprentice</span></div>
+          <div><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>Space</kbd><span>Jump</span></div>
+          <div><kbd>Q</kbd> / <kbd>E</kbd> or <kbd>Click</kbd><span>Rotate Heliostat</span></div>
+          <div><kbd>Shift</kbd> + Rotate<span>Fine 5° Trim</span></div>
+        </div>
+        <button id="startBtn" class="brass-btn brass-btn-primary" type="button">
+          Enter the Attic
+        </button>
+      </section>
+
+      <!-- Level Complete Overlay -->
+      <section id="levelClearOverlay" class="overlay-card" aria-label="Attic Cleared">
+        <div class="overlay-crest">✦ CUCKOO AWAKENED ✦</div>
+        <h2 id="clearTitle">Attic Synchronized</h2>
+        <p id="clearStats" class="overlay-lead">Chime remaining: 00.0s</p>
+        <div class="overlay-buttons">
+          <button id="nextLevelBtn" class="brass-btn brass-btn-primary" type="button">
+            Next Attic
+          </button>
+          <button id="replayLevelBtn" class="brass-btn" type="button">
+            Replay Attic
+          </button>
+        </div>
+      </section>
+
+      <!-- Timeout / Fail Overlay -->
+      <section id="failOverlay" class="overlay-card" aria-label="Chime Expired">
+        <div class="overlay-crest">⏳ CHIME EXPIRED</div>
+        <h2>The Clockwork Stilled</h2>
+        <p id="failReason" class="overlay-lead">
+          The sunbeam faded before the Cuckoo could chime.
+        </p>
+        <button id="retryBtn" class="brass-btn brass-btn-primary" type="button">
+          Rewind Attic (R)
+        </button>
+      </section>
+
+      <!-- Final Victory Overlay -->
+      <section id="victoryOverlay" class="overlay-card" aria-label="All Attics Synchronized">
+        <div class="overlay-crest">☀ GRAND CARILLON COMPLETE ☀</div>
+        <h2>Master of the Heliostat</h2>
+        <p id="victoryStats" class="overlay-lead">
+          Every carved attic in the clocktower now sings with golden light.
+        </p>
+        <button id="playAgainBtn" class="brass-btn brass-btn-primary" type="button">
+          Play From Attic I
+        </button>
+      </section>
+    </main>
+
+    <footer class="control-strip">
+      <span><strong>Move:</strong> A / D or Arrows</span>
+      <span><strong>Jump:</strong> W / Up / Space</span>
+      <span><strong>Angle Mirror:</strong> Q / E near mirror, or Click / Drag / Scroll on mirror</span>
+      <span><strong>Fine Trim:</strong> Hold Shift</span>
+      <span><strong>Rewind:</strong> R</span>
+    </footer>
+  </div>
+
+  <script defer src="game.js"></script>
+</body>
+</html>
