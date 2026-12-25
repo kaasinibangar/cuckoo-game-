@@ -778,9 +778,9 @@
   }
 
   // =========================================================================
-  // Rendering (Carved Clockmaker Attic + Brass Optics)
+  // Rendering (Polished 2D Clockmaker Attic + Warm Golden Lighting)
   // =========================================================================
-  function drawGear(x, y, radius, teeth, angle, fill, stroke) {
+  function drawGear(x, y, radius, teeth, angle, fill, stroke, brassFinish = false) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
@@ -799,41 +799,194 @@
       ctx.lineTo(Math.cos(a3) * innerR, Math.sin(a3) * innerR);
     }
     ctx.closePath();
-    ctx.fillStyle = fill;
+
+    if (brassFinish) {
+      const gGrad = ctx.createRadialGradient(-radius * 0.25, -radius * 0.25, radius * 0.1, 0, 0, radius);
+      gGrad.addColorStop(0, "rgba(248, 212, 122, 0.52)");
+      gGrad.addColorStop(0.55, "rgba(176, 122, 42, 0.38)");
+      gGrad.addColorStop(1, "rgba(86, 54, 18, 0.42)");
+      ctx.fillStyle = gGrad;
+    } else {
+      ctx.fillStyle = fill;
+    }
     ctx.fill();
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.6;
     ctx.strokeStyle = stroke;
     ctx.stroke();
 
-    // Inner spokes
+    // Inner recessed ring & spokes
     ctx.beginPath();
-    ctx.arc(0, 0, radius * 0.28, 0, Math.PI * 2);
-    ctx.fillStyle = "#160e09";
-    ctx.fill();
+    ctx.arc(0, 0, radius * 0.64, 0, Math.PI * 2);
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1.1;
     ctx.stroke();
+
+    const spokeCount = teeth >= 16 ? 5 : 4;
+    for (let s = 0; s < spokeCount; s++) {
+      const sa = (s * Math.PI * 2) / spokeCount;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(sa) * radius * 0.26, Math.sin(sa) * radius * 0.26);
+      ctx.lineTo(Math.cos(sa) * radius * 0.64, Math.sin(sa) * radius * 0.64);
+      ctx.lineWidth = Math.max(2, radius * 0.07);
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+    }
+
+    // Center hub & brass rivet
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.24, 0, Math.PI * 2);
+    ctx.fillStyle = "#1a1009";
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.09, 0, Math.PI * 2);
+    ctx.fillStyle = stroke;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawAntiqueClock(x, y, r, phaseOffset = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Subtle hanging brass chains & weights
+    ctx.strokeStyle = "rgba(182, 134, 58, 0.35)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.38, r * 0.9);
+    ctx.lineTo(-r * 0.38, r * 1.9);
+    ctx.moveTo(r * 0.38, r * 0.9);
+    ctx.lineTo(r * 0.38, r * 1.9);
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(154, 108, 39, 0.55)";
+    ctx.fillRect(-r * 0.46, r * 1.85, r * 0.16, r * 0.35);
+    ctx.fillRect(r * 0.3, r * 1.65, r * 0.16, r * 0.35);
+
+    // Carved wooden outer housing
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 6, 0, Math.PI * 2);
+    ctx.fillStyle = "#2b1a0e";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(199, 147, 59, 0.45)";
+    ctx.stroke();
+
+    // Aged parchment clock face
+    const faceGrad = ctx.createRadialGradient(-r * 0.2, -r * 0.2, 2, 0, 0, r);
+    faceGrad.addColorStop(0, "rgba(245, 226, 186, 0.28)");
+    faceGrad.addColorStop(1, "rgba(178, 136, 82, 0.18)");
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = faceGrad;
+    ctx.fill();
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = "rgba(218, 168, 78, 0.52)";
+    ctx.stroke();
+
+    // Roman-style hour ticks
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6;
+      const inner = i % 3 === 0 ? r * 0.72 : r * 0.82;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner);
+      ctx.lineTo(Math.cos(a) * (r * 0.92), Math.sin(a) * (r * 0.92));
+      ctx.strokeStyle = "rgba(245, 226, 186, 0.45)";
+      ctx.lineWidth = i % 3 === 0 ? 2 : 1;
+      ctx.stroke();
+    }
+
+    // Ticking hands
+    const secAngle = (state.elapsed + phaseOffset) * 0.45 - Math.PI / 2;
+    const hourAngle = secAngle * 0.12;
+    ctx.strokeStyle = "rgba(245, 226, 186, 0.65)";
+    ctx.lineCap = "round";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(hourAngle) * r * 0.48, Math.sin(hourAngle) * r * 0.48);
+    ctx.stroke();
+
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(secAngle) * r * 0.72, Math.sin(secAngle) * r * 0.72);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#f2c96d";
+    ctx.fill();
     ctx.restore();
   }
 
   function drawAtticBackdrop(lvl) {
-    // Deep walnut gradient
+    // Deep warm walnut gradient
     const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-    bgGrad.addColorStop(0, "#1c120c");
-    bgGrad.addColorStop(0.55, "#261810");
-    bgGrad.addColorStop(1, "#140c08");
+    bgGrad.addColorStop(0, "#1c120b");
+    bgGrad.addColorStop(0.5, "#2b1b11");
+    bgGrad.addColorStop(1, "#140c07");
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle vertical timber paneling
-    ctx.strokeStyle = "rgba(10, 6, 3, 0.42)";
-    ctx.lineWidth = 2;
-    for (let x = 48; x < W; x += 64) {
+    // Wooden wall planks + subtle grain seams
+    for (let x = 0; x < W; x += 64) {
+      ctx.fillStyle = (x / 64) % 2 === 0 ? "rgba(62, 38, 22, 0.22)" : "rgba(24, 14, 8, 0.22)";
+      ctx.fillRect(x, 0, 64, H);
+
+      ctx.strokeStyle = "rgba(10, 5, 2, 0.55)";
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(x, 0);
       ctx.lineTo(x, H);
       ctx.stroke();
+
+      // Subtle wood grain lines
+      ctx.strokeStyle = "rgba(110, 72, 40, 0.08)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x + 20, 12);
+      ctx.lineTo(x + 22, H - 60);
+      ctx.moveTo(x + 44, 30);
+      ctx.lineTo(x + 42, H - 60);
+      ctx.stroke();
     }
 
-    // Background clockwork gears
+    // Carved wainscoting & horizontal timber dado rail
+    ctx.fillStyle = "rgba(22, 13, 8, 0.55)";
+    ctx.fillRect(0, H - 128, W, 72);
+    ctx.fillStyle = "#4d311d";
+    ctx.fillRect(0, H - 132, W, 6);
+    ctx.strokeStyle = "rgba(242, 201, 109, 0.16)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, H - 132);
+    ctx.lineTo(W, H - 132);
+    ctx.stroke();
+
+    // Warm golden ambient lantern pools on the wooden walls
+    const lanternSpots = [
+      { x: 180, y: 310, r: 190 },
+      { x: 780, y: 300, r: 210 }
+    ];
+    for (const spot of lanternSpots) {
+      const glow = ctx.createRadialGradient(spot.x, spot.y, 10, spot.x, spot.y, spot.r);
+      glow.addColorStop(0, "rgba(255, 194, 92, 0.14)");
+      glow.addColorStop(0.55, "rgba(220, 140, 52, 0.06)");
+      glow.addColorStop(1, "rgba(220, 140, 52, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(spot.x, spot.y, spot.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Antique wall clocks
+    drawAntiqueClock(340, 128, 32, 0);
+    drawAntiqueClock(640, 134, 28, 4.2);
+
+    // Background interlocking brass clockwork gears
     for (const g of lvl.bgGears) {
       drawGear(
         g.x,
@@ -841,49 +994,89 @@
         g.r,
         g.teeth,
         state.elapsed * g.speed,
-        "rgba(72, 49, 24, 0.34)",
-        "rgba(182, 134, 58, 0.22)"
+        "rgba(96, 64, 28, 0.36)",
+        "rgba(228, 174, 82, 0.28)",
+        true
       );
     }
 
-    // Sloped attic roof rafters
-    ctx.fillStyle = "#1a100a";
-    ctx.strokeStyle = "#4d321d";
+    // Top ceiling timber beam & sloped attic roof rafters
+    ctx.fillStyle = "#24150c";
+    ctx.fillRect(0, 0, W, 18);
+    ctx.strokeStyle = "#5c3b22";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(0, 0, W, 18);
+
+    ctx.fillStyle = "#1b1009";
+    ctx.strokeStyle = "#54361f";
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(220, 0);
-    ctx.lineTo(0, 145);
+    ctx.lineTo(230, 0);
+    ctx.lineTo(0, 152);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
     ctx.beginPath();
     ctx.moveTo(W, 0);
-    ctx.lineTo(W - 220, 0);
-    ctx.lineTo(W, 145);
+    ctx.lineTo(W - 230, 0);
+    ctx.lineTo(W, 152);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Dormer skylight glow around emitter
+    // Volumetric golden sunbeam shaft from the dormer skylight
     const em = lvl.emitter;
-    const skyGlow = ctx.createRadialGradient(em.x, em.y, 4, em.x, em.y, 82);
-    skyGlow.addColorStop(0, "rgba(255, 224, 130, 0.95)");
-    skyGlow.addColorStop(0.35, "rgba(255, 198, 86, 0.32)");
+    const shaftLen = 520;
+    const shaftAngle = em.angle;
+    const sx = Math.cos(shaftAngle);
+    const sy = Math.sin(shaftAngle);
+    const px = -sy;
+    const py = sx;
+
+    const shaftGrad = ctx.createLinearGradient(em.x, em.y, em.x + sx * shaftLen, em.y + sy * shaftLen);
+    shaftGrad.addColorStop(0, "rgba(255, 224, 130, 0.24)");
+    shaftGrad.addColorStop(0.55, "rgba(255, 198, 86, 0.08)");
+    shaftGrad.addColorStop(1, "rgba(255, 198, 86, 0)");
+
+    ctx.save();
+    ctx.fillStyle = shaftGrad;
+    ctx.beginPath();
+    ctx.moveTo(em.x + px * 16, em.y + py * 16);
+    ctx.lineTo(em.x + sx * shaftLen + px * 105, em.y + sy * shaftLen + py * 105);
+    ctx.lineTo(em.x + sx * shaftLen - px * 105, em.y + sy * shaftLen - py * 105);
+    ctx.lineTo(em.x - px * 16, em.y - py * 16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Dormer skylight halo & leaded brass window frame
+    const skyGlow = ctx.createRadialGradient(em.x, em.y, 4, em.x, em.y, 96);
+    skyGlow.addColorStop(0, "rgba(255, 236, 160, 0.96)");
+    skyGlow.addColorStop(0.35, "rgba(255, 198, 86, 0.36)");
     skyGlow.addColorStop(1, "rgba(255, 198, 86, 0)");
     ctx.fillStyle = skyGlow;
     ctx.beginPath();
-    ctx.arc(em.x, em.y, 82, 0, Math.PI * 2);
+    ctx.arc(em.x, em.y, 96, 0, Math.PI * 2);
     ctx.fill();
 
-    // Brass skylight frame
-    ctx.fillStyle = "#f4cf6e";
-    ctx.strokeStyle = "#7a531d";
-    ctx.lineWidth = 2;
+    // Carved dormer window ring + crossbars
+    ctx.fillStyle = "#ffe596";
+    ctx.strokeStyle = "#8a5c20";
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(em.x, em.y, 13, 0, Math.PI * 2);
+    ctx.arc(em.x, em.y, 15, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = "#7a501a";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(em.x - 13, em.y);
+    ctx.lineTo(em.x + 13, em.y);
+    ctx.moveTo(em.x, em.y - 13);
+    ctx.lineTo(em.x, em.y + 13);
     ctx.stroke();
   }
 
@@ -893,37 +1086,76 @@
     ctx.save();
     ctx.translate(x, y);
 
-    // Carved wooden gable house
-    ctx.fillStyle = "#3a2415";
-    ctx.strokeStyle = "#8a5f32";
-    ctx.lineWidth = 2;
-    ctx.fillRect(-26, -12, 52, 56);
-    ctx.strokeRect(-26, -12, 52, 56);
-
-    // Pitched roof
+    // Hanging pine-cone weights on brass chains
+    ctx.strokeStyle = "#9a6c27";
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(-34, -10);
-    ctx.lineTo(0, -38);
-    ctx.lineTo(34, -10);
-    ctx.closePath();
-    ctx.fillStyle = "#4d301c";
+    ctx.moveTo(-12, 44);
+    ctx.lineTo(-12, 74);
+    ctx.moveTo(12, 44);
+    ctx.lineTo(12, 66);
+    ctx.stroke();
+
+    ctx.fillStyle = "#8a5a24";
+    ctx.beginPath();
+    ctx.ellipse(-12, 78, 4, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(12, 70, 4, 8, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    // Carved wooden chalet house
+    const wallGrad = ctx.createLinearGradient(0, -14, 0, 46);
+    wallGrad.addColorStop(0, "#4a2e1b");
+    wallGrad.addColorStop(1, "#2d1a0e");
+    ctx.fillStyle = wallGrad;
+    ctx.strokeStyle = "#9c6d38";
+    ctx.lineWidth = 2;
+    ctx.fillRect(-28, -12, 56, 56);
+    ctx.strokeRect(-28, -12, 56, 56);
+
+    // Pitched shingled roof
+    ctx.beginPath();
+    ctx.moveTo(-38, -8);
+    ctx.lineTo(0, -40);
+    ctx.lineTo(38, -8);
+    ctx.closePath();
+    ctx.fillStyle = "#5c3921";
+    ctx.fill();
+    ctx.strokeStyle = "#c7933b";
+    ctx.lineWidth = 2;
     ctx.stroke();
 
     // Little cuckoo arch doorway
     ctx.fillStyle = "#120a05";
     ctx.beginPath();
-    ctx.arc(0, 8, 12, Math.PI, 0);
-    ctx.lineTo(12, 26);
-    ctx.lineTo(-12, 26);
+    ctx.arc(0, 6, 12, Math.PI, 0);
+    ctx.lineTo(12, 24);
+    ctx.lineTo(-12, 24);
     ctx.closePath();
     ctx.fill();
+    ctx.strokeStyle = "#b88435";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Miniature clock dial below cuckoo door
+    ctx.fillStyle = "#f2dfb8";
+    ctx.beginPath();
+    ctx.arc(0, 34, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#c7933b";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.strokeStyle = "#2b1a0e";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(0, 34);
+    ctx.lineTo(Math.cos(state.elapsed * 0.6 - 1.5) * 5, 34 + Math.sin(state.elapsed * 0.6 - 1.5) * 5);
+    ctx.stroke();
 
     // Animated Cuckoo Bird popping out when solved
     if (state.cuckooProgress > 0.02) {
       const pop = state.cuckooProgress;
       ctx.save();
-      ctx.translate(0, 14 - pop * 6);
+      ctx.translate(0, 12 - pop * 6);
       ctx.scale(0.6 + pop * 0.5, 0.6 + pop * 0.5);
       // Bird body
       ctx.fillStyle = "#f4cf6e";
@@ -950,20 +1182,54 @@
 
   function drawPlatforms(lvl) {
     for (const p of lvl.platforms) {
+      const isFloor = p.h >= 40;
       const grad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.h);
-      grad.addColorStop(0, "#5c3b23");
-      grad.addColorStop(1, "#331f12");
+      grad.addColorStop(0, "#684327");
+      grad.addColorStop(0.35, "#4d301b");
+      grad.addColorStop(1, "#2a180d");
       ctx.fillStyle = grad;
       ctx.fillRect(p.x, p.y, p.w, p.h);
 
-      // Carved top trim & brass rivets
-      ctx.fillStyle = "#7a5131";
+      // Beveled golden-oak top plank highlight
+      ctx.fillStyle = "#8a5c38";
       ctx.fillRect(p.x, p.y, p.w, 4);
-      ctx.strokeStyle = "#22130a";
+      ctx.fillStyle = "rgba(255, 216, 130, 0.2)";
+      ctx.fillRect(p.x, p.y, p.w, 1.5);
+
+      // Wood grain lines
+      ctx.strokeStyle = "rgba(24, 12, 5, 0.35)";
+      ctx.lineWidth = 1;
+      for (let gy = p.y + 9; gy < p.y + p.h - 4; gy += 7) {
+        ctx.beginPath();
+        ctx.moveTo(p.x + 6, gy);
+        ctx.lineTo(p.x + p.w - 6, gy);
+        ctx.stroke();
+      }
+
+      // Carved wooden corbel brackets under floating platforms
+      if (!isFloor && p.w >= 90 && p.h <= 26) {
+        ctx.fillStyle = "#3a2213";
+        ctx.beginPath();
+        ctx.moveTo(p.x + 12, p.y + p.h);
+        ctx.lineTo(p.x + 28, p.y + p.h);
+        ctx.lineTo(p.x + 12, p.y + p.h + 12);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(p.x + p.w - 12, p.y + p.h);
+        ctx.lineTo(p.x + p.w - 28, p.y + p.h);
+        ctx.lineTo(p.x + p.w - 12, p.y + p.h + 12);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.strokeStyle = "#1c0f08";
       ctx.lineWidth = 1.5;
       ctx.strokeRect(p.x, p.y, p.w, p.h);
 
-      ctx.fillStyle = "#c99642";
+      // Brass corner straps & rivets
+      ctx.fillStyle = "#d4a048";
       for (let rx = p.x + 14; rx < p.x + p.w - 10; rx += 46) {
         ctx.beginPath();
         ctx.arc(rx, p.y + 10, 2.2, 0, Math.PI * 2);
@@ -973,10 +1239,13 @@
 
     // Moving gear platforms
     for (const m of lvl.movingPlatforms) {
-      drawGear(m.x + 14, m.y + m.h * 0.5, 13, 8, state.elapsed * 2.2, "#9a6c27", "#f2c96d");
-      drawGear(m.x + m.w - 14, m.y + m.h * 0.5, 13, 8, -state.elapsed * 2.2, "#9a6c27", "#f2c96d");
+      drawGear(m.x + 14, m.y + m.h * 0.5, 13, 8, state.elapsed * 2.2, "#9a6c27", "#f2c96d", true);
+      drawGear(m.x + m.w - 14, m.y + m.h * 0.5, 13, 8, -state.elapsed * 2.2, "#9a6c27", "#f2c96d", true);
 
-      ctx.fillStyle = "#6c4829";
+      const mGrad = ctx.createLinearGradient(m.x, m.y, m.x, m.y + m.h);
+      mGrad.addColorStop(0, "#7c5330");
+      mGrad.addColorStop(1, "#442a16");
+      ctx.fillStyle = mGrad;
       ctx.fillRect(m.x, m.y, m.w, m.h);
       ctx.strokeStyle = "#f2c96d";
       ctx.lineWidth = 1.5;
@@ -986,21 +1255,37 @@
 
   function drawPendulums(lvl) {
     for (const pend of lvl.pendulums) {
+      // Carved ceiling escutcheon bracket
+      ctx.fillStyle = "#4d311c";
+      ctx.strokeStyle = "#d4a048";
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(pend.pivotX - 12, pend.pivotY - 8, 24, 10);
+      ctx.strokeRect(pend.pivotX - 12, pend.pivotY - 8, 24, 10);
+
       // Brass pivot
-      ctx.fillStyle = "#c7933b";
+      ctx.fillStyle = "#f2c96d";
       ctx.beginPath();
       ctx.arc(pend.pivotX, pend.pivotY, 6, 0, Math.PI * 2);
       ctx.fill();
 
-      // Rod
-      ctx.strokeStyle = "#b78332";
-      ctx.lineWidth = 3;
+      // Gleaming brass rod
+      ctx.strokeStyle = "#d4a048";
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
       ctx.moveTo(pend.pivotX, pend.pivotY);
       ctx.lineTo(pend.bobX, pend.bobY);
       ctx.stroke();
 
-      // Brass bob
+      // Subtle warm glow behind bob
+      const aura = ctx.createRadialGradient(pend.bobX, pend.bobY, 4, pend.bobX, pend.bobY, pend.bobRadius * 1.9);
+      aura.addColorStop(0, "rgba(255, 206, 98, 0.25)");
+      aura.addColorStop(1, "rgba(255, 206, 98, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(pend.bobX, pend.bobY, pend.bobRadius * 1.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Brass bob with inner sunburst ring
       const bobGrad = ctx.createRadialGradient(
         pend.bobX - 5,
         pend.bobY - 5,
@@ -1009,8 +1294,8 @@
         pend.bobY,
         pend.bobRadius
       );
-      bobGrad.addColorStop(0, "#ffe49e");
-      bobGrad.addColorStop(0.6, "#c7933b");
+      bobGrad.addColorStop(0, "#fff0ba");
+      bobGrad.addColorStop(0.55, "#d49a3a");
       bobGrad.addColorStop(1, "#6b4816");
       ctx.fillStyle = bobGrad;
       ctx.beginPath();
@@ -1018,6 +1303,12 @@
       ctx.fill();
       ctx.strokeStyle = "#3a250b";
       ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255, 240, 186, 0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(pend.bobX, pend.bobY, pend.bobRadius * 0.55, 0, Math.PI * 2);
       ctx.stroke();
     }
   }
@@ -1207,11 +1498,29 @@
     ctx.restore();
   }
 
+  function pointToSegmentDistSq(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq < 1e-4) return (px - x1) ** 2 + (py - y1) ** 2;
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+    const projX = x1 + t * dx;
+    const projY = y1 + t * dy;
+    return (px - projX) ** 2 + (py - projY) ** 2;
+  }
+
   function drawDustAndSparks() {
     for (const m of state.dustMotes) {
-      ctx.fillStyle = "rgba(255, 226, 150, 0.28)";
+      let inBeam = false;
+      for (const seg of state.beams) {
+        if (pointToSegmentDistSq(m.x, m.y, seg.x1, seg.y1, seg.x2, seg.y2) < 420) {
+          inBeam = true;
+          break;
+        }
+      }
+      ctx.fillStyle = inBeam ? "rgba(255, 242, 178, 0.78)" : "rgba(255, 226, 150, 0.24)";
       ctx.beginPath();
-      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.arc(m.x, m.y, inBeam ? m.r * 1.25 : m.r, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -1225,9 +1534,38 @@
     ctx.globalAlpha = 1;
   }
 
+  function drawGoldenVignette() {
+    const vig = ctx.createRadialGradient(W * 0.5, H * 0.45, W * 0.28, W * 0.5, H * 0.5, W * 0.68);
+    vig.addColorStop(0, "rgba(255, 200, 96, 0.03)");
+    vig.addColorStop(0.7, "rgba(18, 10, 4, 0.14)");
+    vig.addColorStop(1, "rgba(8, 4, 1, 0.45)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.round(rect.width * dpr);
+    const targetH = Math.round(rect.height * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+  }
+
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(resizeCanvas).observe(canvas);
+  }
+  window.addEventListener("resize", resizeCanvas);
+
   function render() {
     if (!state.level) return;
     const lvl = state.level;
+
+    ctx.save();
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
 
     drawAtticBackdrop(lvl);
     drawCuckooHouse(lvl.cuckooHouse);
@@ -1238,6 +1576,9 @@
     drawMirrors(lvl);
     drawPlayer();
     drawDustAndSparks();
+    drawGoldenVignette();
+
+    ctx.restore();
   }
 
   // =========================================================================
@@ -1317,6 +1658,95 @@
   window.addEventListener("mouseup", () => {
     state.dragMirrorIndex = -1;
   });
+
+  // Touch support for dragging mirrors on canvas
+  canvas.addEventListener(
+    "touchstart",
+    (e) => {
+      audio.unlock();
+      if (state.mode !== "playing" || !e.touches.length) return;
+      const pt = getCanvasCoords(e.touches[0]);
+      const idx = findNearestMirror(pt.x, pt.y, 52);
+      if (idx !== -1) {
+        const m = state.level.mirrors[idx];
+        const pcx = state.player.x + state.player.w * 0.5;
+        const pcy = state.player.y + state.player.h * 0.5;
+        if (Math.hypot(m.x - pcx, m.y - pcy) <= 115) {
+          e.preventDefault();
+          state.dragMirrorIndex = idx;
+          state.lastPointerAngle = Math.atan2(pt.y - m.y, pt.x - m.x);
+          audio.playRatchet();
+        }
+      }
+    },
+    { passive: false }
+  );
+
+  canvas.addEventListener(
+    "touchmove",
+    (e) => {
+      if (state.dragMirrorIndex === -1 || state.mode !== "playing" || !e.touches.length) return;
+      e.preventDefault();
+      const pt = getCanvasCoords(e.touches[0]);
+      const m = state.level.mirrors[state.dragMirrorIndex];
+      const currentPointerAngle = Math.atan2(pt.y - m.y, pt.x - m.x);
+      let delta = currentPointerAngle - state.lastPointerAngle;
+      while (delta > Math.PI) delta -= Math.PI * 2;
+      while (delta < -Math.PI) delta += Math.PI * 2;
+      m.angle += delta;
+      state.lastPointerAngle = currentPointerAngle;
+    },
+    { passive: false }
+  );
+
+  canvas.addEventListener("touchend", () => {
+    state.dragMirrorIndex = -1;
+  });
+
+  // On-screen responsive touch buttons
+  function bindTouchHold(btnId, keyCode) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    const press = (e) => {
+      e.preventDefault();
+      audio.unlock();
+      state.keys.add(keyCode);
+      if (keyCode === "Space") state.jumpBuffer = 0.12;
+    };
+    const release = (e) => {
+      e.preventDefault();
+      state.keys.delete(keyCode);
+    };
+    btn.addEventListener("touchstart", press, { passive: false });
+    btn.addEventListener("touchend", release, { passive: false });
+    btn.addEventListener("touchcancel", release, { passive: false });
+    btn.addEventListener("mousedown", press);
+    btn.addEventListener("mouseup", release);
+    btn.addEventListener("mouseleave", release);
+  }
+
+  bindTouchHold("touchLeftBtn", "ArrowLeft");
+  bindTouchHold("touchRightBtn", "ArrowRight");
+  bindTouchHold("touchJumpBtn", "Space");
+
+  const touchRotLeftBtn = document.getElementById("touchRotLeftBtn");
+  const touchRotRightBtn = document.getElementById("touchRotRightBtn");
+  if (touchRotLeftBtn) {
+    touchRotLeftBtn.addEventListener("click", () => {
+      audio.unlock();
+      if (state.mode === "playing" && state.activeMirrorIndex !== -1) {
+        rotateMirror(state.activeMirrorIndex, (-15 * Math.PI) / 180);
+      }
+    });
+  }
+  if (touchRotRightBtn) {
+    touchRotRightBtn.addEventListener("click", () => {
+      audio.unlock();
+      if (state.mode === "playing" && state.activeMirrorIndex !== -1) {
+        rotateMirror(state.activeMirrorIndex, (15 * Math.PI) / 180);
+      }
+    });
+  }
 
   canvas.addEventListener(
     "wheel",
@@ -1403,6 +1833,7 @@
   }
 
   // Boot onto Attic I behind the title overlay
+  resizeCanvas();
   loadLevel(0, true);
   state.mode = "title";
   requestAnimationFrame(loop);
